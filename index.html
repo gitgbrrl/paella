@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mapa do Evento — Mesas</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://code.iconify.design/3/3.1.0/iconify.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{font-family:'Inter',sans-serif;background:#0D0C12;color:#fff;min-height:100vh}
+        ::-webkit-scrollbar{width:5px;height:5px}
+        ::-webkit-scrollbar-track{background:transparent}
+        ::-webkit-scrollbar-thumb{background:#2D2B3B;border-radius:3px}
+
+        .venue{
+            display:grid;
+            grid-template-areas:
+                "palco  fsup   bar"
+                "palco  csup   bar"
+                "palco  corr   coz"
+                "palco  cinf   coz"
+                "palco  finf   ent";
+            grid-template-columns:100px 1fr 100px;
+            grid-template-rows:auto auto 44px auto auto;
+            min-width:1110px;
+        }
+        .a-palco{grid-area:palco}
+        .a-fsup{grid-area:fsup}
+        .a-csup{grid-area:csup}
+        .a-corr{grid-area:corr}
+        .a-cinf{grid-area:cinf}
+        .a-finf{grid-area:finf}
+        .a-bar{grid-area:bar}
+        .a-coz{grid-area:coz}
+        .a-ent{grid-area:ent}
+
+        /* Table slot */
+        .ts{width:48px;height:48px;position:relative;flex-shrink:0;cursor:pointer;transition:transform .2s ease}
+        .ts:hover{transform:scale(1.14);z-index:10}
+        .tc{
+            width:34px;height:34px;border-radius:50%;
+            position:absolute;top:50%;left:50%;
+            transform:translate(-50%,-50%);
+            display:flex;align-items:center;justify-content:center;
+            transition:all .2s ease;
+        }
+        .tn{font-size:8px;font-weight:600;line-height:1;z-index:2;position:relative}
+
+        /* 6 Chairs */
+        .ch{position:absolute;width:3px;height:3px;border-radius:50%;top:50%;left:50%;margin:-1.5px;transition:opacity .2s;pointer-events:none}
+        .ch:nth-child(1){transform:translate(0,-21px)}
+        .ch:nth-child(2){transform:translate(18px,-10.5px)}
+        .ch:nth-child(3){transform:translate(18px,10.5px)}
+        .ch:nth-child(4){transform:translate(0,21px)}
+        .ch:nth-child(5){transform:translate(-18px,10.5px)}
+        .ch:nth-child(6){transform:translate(-18px,-10.5px)}
+
+        /* Available */
+        .ts-av .tc{background:linear-gradient(145deg,#142014,#111c11);border:1.5px solid rgba(34,197,94,.18);box-shadow:0 0 6px rgba(34,197,94,.04)}
+        .ts-av:hover .tc{border-color:rgba(34,197,94,.45);box-shadow:0 0 14px rgba(34,197,94,.12)}
+        .ts-av .tn{color:rgba(34,197,94,.8)}
+        .ts-av .ch{background:rgba(34,197,94,.05)}
+        .ts-av:hover .ch{background:rgba(34,197,94,.14)}
+
+        /* Reserved */
+        .ts-rs .tc{background:linear-gradient(145deg,#201414,#1c1111);border:1.5px solid rgba(244,63,94,.18);box-shadow:0 0 6px rgba(244,63,94,.04)}
+        .ts-rs:hover .tc{border-color:rgba(244,63,94,.45);box-shadow:0 0 14px rgba(244,63,94,.12)}
+        .ts-rs .tn{color:rgba(244,63,94,.8)}
+        .ts-rs .ch{background:rgba(244,63,94,.05)}
+        .ts-rs:hover .ch{background:rgba(244,63,94,.14)}
+
+        /* Unnumbered */
+        .ts-un{cursor:default}
+        .ts-un:hover{transform:none}
+        .ts-un .tc{background:rgba(255,255,255,.015);border:1.5px dashed rgba(255,255,255,.05)}
+        .ts-un .ch{background:rgba(255,255,255,.02)}
+
+        /* Row of tables */
+        .tr{display:flex;align-items:center;gap:2px}
+        .tr-c{justify-content:center}
+
+        /* Fileira block */
+        .fi{display:flex;align-items:center;gap:8px;padding:2px 0}
+        .fl{font-size:7.5px;font-weight:700;color:rgba(148,163,184,.25);letter-spacing:.03em;width:14px;text-align:center;flex-shrink:0}
+        .fc{display:flex;flex-direction:column;gap:2px}
+
+        /* 1ª fileira sem mesas — indicador de cadeiras */
+        .fi-chairs{display:flex;align-items:center;gap:8px;padding:2px 0}
+        .chairs-indicator{
+            height:1px;flex:1;
+            background:repeating-linear-gradient(90deg,rgba(148,163,184,.08),rgba(148,163,184,.08) 3px,transparent 3px,transparent 7px);
+        }
+
+        /* Zones */
+        .z-palco{background:linear-gradient(180deg,#18131e,#151020);border-right:1px solid rgba(168,85,247,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px 6px}
+        .z-corr{background:rgba(255,255,255,.008);border-top:1px dashed rgba(255,255,255,.05);border-bottom:1px dashed rgba(255,255,255,.05);display:flex;align-items:center;justify-content:center}
+        .z-bar{background:linear-gradient(180deg,#1a1710,#171410);border-left:1px solid rgba(245,158,11,.06);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:24px 6px}
+        .z-coz{background:linear-gradient(180deg,#1a1410,#171210);border-left:1px solid rgba(249,115,22,.06);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:24px 6px}
+        .z-ent{background:linear-gradient(180deg,#0f1616,#0d1414);border-left:1px solid rgba(6,182,212,.06);border-top:1px solid rgba(6,182,212,.04);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px 6px}
+
+        .stat-card{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);backdrop-filter:blur(12px)}
+        .toast{animation:tIn .3s cubic-bezier(.16,1,.3,1) forwards}
+        .toast-out{animation:tOut .25s ease-in forwards}
+        @keyframes tIn{from{opacity:0;transform:translateY(14px) scale(.95)}to{opacity:1;transform:translateY(0) scale(1)}}
+        @keyframes tOut{from{opacity:1;transform:translateY(0) scale(1)}to{opacity:0;transform:translateY(14px) scale(.95)}}
+        .pulse-dot{animation:pd 2s ease-in-out infinite}
+        @keyframes pd{0%,100%{opacity:.3}50%{opacity:1}}
+    </style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="sticky top-0 z-50 border-b border-white/5" style="background:rgba(13,12,18,.88);backdrop-filter:blur(24px)">
+    <div class="max-w-[1400px] mx-auto px-5 py-3.5 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center">
+                <span class="iconify text-white text-base" data-icon="solar:map-point-wave-bold-duotone"></span>
+            </div>
+            <div>
+                <h1 class="text-sm font-semibold tracking-tight">Mapa do Evento</h1>
+                <p class="text-[10px] text-slate-500">Gestão de mesas · 93 mesas</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-2">
+            <button onclick="resetAll()" class="h-8 px-3 rounded-lg text-[11px] font-medium text-slate-400 border border-white/8 hover:bg-white/5 hover:text-slate-300 transition-all flex items-center gap-1.5">
+                <span class="iconify text-sm" data-icon="solar:restart-bold-duotone"></span>Resetar
+            </button>
+            <button onclick="exportStatus()" class="h-8 px-3 rounded-lg text-[11px] font-medium bg-amber-500/10 text-amber-400 border border-amber-500/15 hover:bg-amber-500/20 transition-all flex items-center gap-1.5">
+                <span class="iconify text-sm" data-icon="solar:download-minimalistic-bold-duotone"></span>Exportar
+            </button>
+        </div>
+    </div>
+</header>
+
+<!-- Stats -->
+<div class="max-w-[1400px] mx-auto px-5 pt-4 pb-1">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5">
+        <div class="stat-card rounded-xl p-3 flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-lg bg-slate-500/10 flex items-center justify-center"><span class="iconify text-lg text-slate-400" data-icon="solar:chair-bold-duotone"></span></div>
+            <div><p class="text-[10px] text-slate-500 uppercase tracking-wider font-medium">Total</p><p class="text-base font-semibold" id="s-t">0</p></div>
+        </div>
+        <div class="stat-card rounded-xl p-3 flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-lg bg-emerald-500/10 flex items-center justify-center"><span class="iconify text-lg text-emerald-400" data-icon="solar:check-circle-bold-duotone"></span></div>
+            <div><p class="text-[10px] text-emerald-400/50 uppercase tracking-wider font-medium">Disponíveis</p><p class="text-base font-semibold text-emerald-400" id="s-a">0</p></div>
+        </div>
+        <div class="stat-card rounded-xl p-3 flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-lg bg-rose-500/10 flex items-center justify-center"><span class="iconify text-lg text-rose-400" data-icon="solar:close-circle-bold-duotone"></span></div>
+            <div><p class="text-[10px] text-rose-400/50 uppercase tracking-wider font-medium">Reservadas</p><p class="text-base font-semibold text-rose-400" id="s-r">0</p></div>
+        </div>
+        <div class="stat-card rounded-xl p-3 flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-lg bg-indigo-500/10 flex items-center justify-center"><span class="iconify text-lg text-indigo-400" data-icon="solar:chart-2-bold-duotone"></span></div>
+            <div><p class="text-[10px] text-indigo-400/50 uppercase tracking-wider font-medium">Ocupação</p><p class="text-base font-semibold text-indigo-400" id="s-p">0%</p></div>
+        </div>
+    </div>
+</div>
+
+<!-- Legend -->
+<div class="max-w-[1400px] mx-auto px-5 py-2.5 flex flex-wrap items-center gap-5">
+    <div class="flex items-center gap-1.5">
+        <div class="w-4 h-4 rounded-full ts-av flex items-center justify-center"><div class="tc" style="width:13px;height:13px"></div></div>
+        <span class="text-[11px] text-slate-400">Disponível — clique para reservar</span>
+    </div>
+    <div class="flex items-center gap-1.5">
+        <div class="w-4 h-4 rounded-full ts-rs flex items-center justify-center"><div class="tc" style="width:13px;height:13px"></div></div>
+        <span class="text-[11px] text-slate-400">Reservada — clique para liberar</span>
+    </div>
+    <div class="flex items-center gap-1.5">
+        <div class="w-4 h-4 rounded-full ts-un flex items-center justify-center"><div class="tc" style="width:13px;height:13px"></div></div>
+        <span class="text-[11px] text-slate-500">Sem numeração</span>
+    </div>
+    <div class="flex items-center gap-1.5">
+        <div class="h-px w-6" style="background:repeating-linear-gradient(90deg,rgba(148,163,184,.15),rgba(148,163,184,.15) 2px,transparent 2px,transparent 5px)"></div>
+        <span class="text-[11px] text-slate-500">Fileira de cadeiras (sem mesa)</span>
+    </div>
+</div>
+
+<!-- Venue -->
+<main class="max-w-[1400px] mx-auto px-3 pb-10 overflow-x-auto">
+    <div class="venue" id="venue"></div>
+</main>
+
+<!-- Toasts -->
+<div id="toasts" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 items-end"></div>
+
+<script>
+// ========== EXACT LAYOUT DATA ==========
+
+// Fileira Superior 2ª (mais perto da área central): esquerda → direita
+const F_SUP_2 = [74, null, 77, null, 81, null, 83, null, 86, null, null, null, null];
+
+// Fileira Superior 3ª (mais distante da área central): esquerda → direita
+const F_SUP_3 = [75, 76, 78, 80, null, 82, 84, 85, 87, 88, 89, 90, 91, 92, 93];
+
+// Fileira Inferior 2ª (mais perto da área central): esquerda → direita
+const F_INF_2 = [56, 58, 59, null, 62, null, 65, null, 68, null, 70, null, 72, null];
+
+// Fileira Inferior 3ª (mais distante da área central): esquerda → direita
+const F_INF_3 = [55, null, 57, 60, 61, 63, 64, 66, 67, null, 69, null, 71, null, 73];
+
+// Mesas centrais superiores: esquerda → direita
+const C_SUP_1 = [54,53,52,51,50,49,48,47,46,45,44,43,42,41];
+const C_SUP_2 = [40,39,38,37,36,35,34,33,32,31,30,29,28];
+
+// Mesas centrais inferiores: esquerda → direita
+const C_INF_1 = [13,12,11,10,9,8,7,6,5,4,3,2,1];
+const C_INF_2 = [27,26,25,24,23,22,21,20,19,18,17,16,15,14];
+
+// ========== RENDER HELPERS ==========
+function ch(){return '<div class="ch"></div>'.repeat(6)}
+
+function tSlot(n){
+    return `<div class="ts ts-av" data-t="${n}" onclick="toggle(this)">${ch()}<div class="tc"><span class="tn">${n}</span></div></div>`;
+}
+
+function eSlot(){
+    return `<div class="ts ts-un">${ch()}<div class="tc"></div></div>`;
+}
+
+function mkRow(items, centered){
+    const c = centered ? 'tr tr-c' : 'tr';
+    return `<div class="${c}">${items.map(i => i === null ? eSlot() : tSlot(i)).join('')}</div>`;
+}
+
+// Fileira com mesas (2ª ou 3ª)
+function fiBlock(label, items){
+    return `<div class="fi"><span class="fl">${label}</span><div class="fc">${mkRow(items,false)}</div></div>`;
+}
+
+// 1ª fileira sem mesas — só indicação de cadeiras
+function fiChairs(label){
+    return `<div class="fi-chairs"><span class="fl">${label}</span><div class="chairs-indicator"></div></div>`;
+}
+
+// ========== BUILD VENUE ==========
+function build(){
+    const v = document.getElementById('venue');
+
+    // Palco (lado esquerdo inteiro)
+    v.innerHTML = `<div class="a-palco z-palco">
+        <span class="iconify text-2xl text-purple-400/25" data-icon="solar:microphone-3-bold-duotone"></span>
+        <span class="text-[9px] font-bold text-purple-400/30 uppercase tracking-[.2em]">Palco</span>
+        <div class="w-10 h-px bg-gradient-to-r from-transparent via-purple-500/20 to-transparent rounded-full"></div>
+    </div>`;
+
+    // Fileiras superiores: 3ª (longe) → 2ª (perto) → 1ª (cadeiras só)
+    let fsup = '<div class="a-fsup" style="padding:8px 12px 8px 2px;display:flex;flex-direction:column;gap:3px;justify-content:center">';
+    fsup += fiBlock('3ª', F_SUP_3);
+    fsup += fiBlock('2ª', F_SUP_2);
+    fsup += fiChairs('1ª');
+    fsup += '</div>';
+    v.innerHTML += fsup;
+
+    // Mesas centrais superiores
+    let csup = '<div class="a-csup" style="padding:8px 12px;display:flex;flex-direction:column;gap:3px;justify-content:center">';
+    csup += mkRow(C_SUP_1, true);
+    csup += mkRow(C_SUP_2, true);
+    csup += '</div>';
+    v.innerHTML += csup;
+
+    // Corredor central
+    v.innerHTML += `<div class="a-corr z-corr">
+        <span class="text-[8px] font-bold text-slate-600/60 uppercase tracking-[.2em]">Corredor</span>
+    </div>`;
+
+    // Mesas centrais inferiores
+    let cinf = '<div class="a-cinf" style="padding:8px 12px;display:flex;flex-direction:column;gap:3px;justify-content:center">';
+    cinf += mkRow(C_INF_1, true);
+    cinf += mkRow(C_INF_2, true);
+    cinf += '</div>';
+    v.innerHTML += cinf;
+
+    // Fileiras inferiores: 1ª (cadeiras só) → 2ª (perto) → 3ª (longe)
+    let finf = '<div class="a-finf" style="padding:8px 12px 8px 2px;display:flex;flex-direction:column;gap:3px;justify-content:center">';
+    finf += fiChairs('1ª');
+    finf += fiBlock('2ª', F_INF_2);
+    finf += fiBlock('3ª', F_INF_3);
+    finf += '</div>';
+    v.innerHTML += finf;
+
+    // Bar (direita, cima)
+    v.innerHTML += `<div class="a-bar z-bar">
+        <span class="iconify text-xl text-amber-400/20" data-icon="solar:glass-bold-duotone"></span>
+        <span class="text-[9px] font-bold text-amber-400/25 uppercase tracking-[.18em]">Bar</span>
+    </div>`;
+
+    // Cozinha (direita, meio-baixo)
+    v.innerHTML += `<div class="a-coz z-coz">
+        <span class="iconify text-xl text-orange-400/20" data-icon="solar:chef-hat-bold-duotone"></span>
+        <span class="text-[9px] font-bold text-orange-400/25 uppercase tracking-[.18em]">Cozinha</span>
+    </div>`;
+
+    // Entrada (canto inferior direito)
+    v.innerHTML += `<div class="a-ent z-ent">
+        <span class="iconify text-lg text-cyan-400/25" data-icon="solar:door-bold-duotone"></span>
+        <span class="text-[8px] font-bold text-cyan-400/25 uppercase tracking-[.15em]">Entrada</span>
+        <div class="flex items-center gap-1 mt-1">
+            <div class="w-1 h-1 rounded-full bg-cyan-400/25 pulse-dot"></div>
+            <span class="text-[7px] text-cyan-400/15">Acesso</span>
+        </div>
+    </div>`;
+}
+
+// ========== INTERACTION ==========
+function toggle(el){
+    if(el.classList.contains('ts-un')) return;
+    const n = el.dataset.t;
+    const r = el.classList.contains('ts-rs');
+    if(r){
+        el.classList.remove('ts-rs'); el.classList.add('ts-av');
+        toast(`Mesa ${n} liberada`, false);
+    } else {
+        el.classList.remove('ts-av'); el.classList.add('ts-rs');
+        toast(`Mesa ${n} reservada`, true);
+    }
+    stats(); save();
+}
+
+function stats(){
+    const a = document.querySelectorAll('[data-t]');
+    const r = document.querySelectorAll('.ts-rs').length;
+    const av = a.length - r;
+    const p = a.length > 0 ? Math.round((r/a.length)*100) : 0;
+    document.getElementById('s-t').textContent = a.length;
+    document.getElementById('s-a').textContent = av;
+    document.getElementById('s-r').textContent = r;
+    document.getElementById('s-p').textContent = p+'%';
+}
+
+function save(){
+    const s = {};
+    document.querySelectorAll('[data-t]').forEach(el => s[el.dataset.t] = el.classList.contains('ts-rs'));
+    localStorage.setItem('evt-map', JSON.stringify(s));
+}
+
+function load(){
+    const raw = localStorage.getItem('evt-map');
+    if(!raw) return;
+    const s = JSON.parse(raw);
+    document.querySelectorAll('[data-t]').forEach(el => {
+        if(s[el.dataset.t]){el.classList.remove('ts-av'); el.classList.add('ts-rs');}
+    });
+}
+
+function resetAll(){
+    document.querySelectorAll('[data-t]').forEach(el => {
+        el.classList.remove('ts-rs'); el.classList.add('ts-av');
+    });
+    localStorage.removeItem('evt-map');
+    stats();
+    toast('Todas as mesas foram liberadas', false);
+}
+
+function exportStatus(){
+    const all = document.querySelectorAll('[data-t]');
+    let r=[],a=[];
+    all.forEach(el => (el.classList.contains('ts-rs')?r:a).push(el.dataset.t));
+    let t = `MAPA DO EVENTO\n${'='.repeat(30)}\n\n`;
+    t += `Total: ${all.length} mesas\n`;
+    t += `Reservadas: ${r.length} (${Math.round(r.length/all.length*100)}%)\n`;
+    t += `Disponíveis: ${a.length}\n\n`;
+    t += `RESERVADAS:\n${r.length?r.join(', '):'Nenhuma'}\n\n`;
+    t += `DISPONÍVEIS:\n${a.length?a.join(', '):'Nenhuma'}`;
+    const b = new Blob([t],{type:'text/plain'});
+    const u = URL.createObjectURL(b);
+    const x = document.createElement('a');
+    x.href=u; x.download='mapa-evento-mesas.txt'; x.click();
+    URL.revokeObjectURL(u);
+    toast('Exportado com sucesso!', false);
+}
+
+function toast(msg, isR){
+    const c = document.getElementById('toasts');
+    const t = document.createElement('div');
+    const bg = isR ? 'rgba(244,63,94,.1)' : 'rgba(34,197,94,.1)';
+    const bd = isR ? 'rgba(244,63,94,.18)' : 'rgba(34,197,94,.18)';
+    const cl = isR ? '#f43f5e' : '#22c55e';
+    const ic = isR ? 'solar:lock-bold-duotone' : 'solar:check-circle-bold-duotone';
+    t.className = 'toast';
+    t.style.cssText = `background:${bg};border:1px solid ${bd};backdrop-filter:blur(16px);border-radius:10px;padding:8px 14px;display:flex;align-items:center;gap:7px`;
+    t.innerHTML = `<span class="iconify" data-icon="${ic}" style="color:${cl};font-size:15px"></span><span style="color:${cl};font-size:11px;font-weight:500">${msg}</span>`;
+    c.appendChild(t);
+    setTimeout(()=>{t.classList.add('toast-out');setTimeout(()=>t.remove(),250)},1800);
+}
+
+// Init
+build();
+load();
+stats();
+</script>
+</body>
+</html>
